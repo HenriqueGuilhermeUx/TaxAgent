@@ -22,7 +22,11 @@ async function fetchOfficialSchema(url: string, environment: EnvironmentKey, att
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const response = await fetch(url, { headers: { 'user-agent': 'TaxAgent-SchemaSync/0.12' } });
+      // Bound the entire attempt, including streaming the response body.
+      const response = await fetch(url, {
+        headers: { 'user-agent': 'TaxAgent-SchemaSync/0.12' },
+        signal: AbortSignal.timeout(60_000),
+      });
       if (!response.ok) {
         await response.body?.cancel();
         const error = Object.assign(new Error(`Schema download failed for ${environment}: HTTP ${response.status}`), {
