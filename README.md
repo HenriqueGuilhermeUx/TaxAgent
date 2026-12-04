@@ -62,6 +62,7 @@ A branch `main` contém o motor consolidado, incluindo os contratos RTC e prefli
 - Tax Position e payment matching foundations
 - DANFSe NT008 v1.02 sob safety gate visual
 - Console técnica `/v1/homologation`, habilitada apenas por feature flag
+- **Emissão por mensagem ou áudio** (`/v1/fiscal/conversational/*` + página `/v1/fiscal/conversational/app`): entende pedidos em português, pergunta só o que falta e exige confirmação humana antes do Fiscal Autopilot — veja `docs/CONVERSATIONAL_INVOICE.md`
 - Swagger `/docs`
 - CI com audit, typecheck, testes, PostgreSQL real, migrations, boot da API, smoke da Console e Docker build
 - workflow de schema-watch contra os XSDs oficiais pinados
