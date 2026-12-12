@@ -56,7 +56,7 @@ export class EventBuilderService {
     const doc = {
       pedRegEvento: {
         '@_xmlns': 'http://www.sped.fazenda.gov.br/nfse',
-        '@_versao': '1.01',
+        '@_versao': input.environment === 'test' ? '1.02' : '1.01',
         infPedReg: {
           '@_Id': id,
           tpAmb: input.environment === 'production' ? 1 : 2,
