@@ -24,7 +24,7 @@ test('national cancellation builder matches active PEDREGEVT identity and shape'
 
   assert.equal(built.id, `PRE${accessKey}101101`);
   assert.equal(built.id.length, 59);
-  assert.match(built.xml, /<pedRegEvento[^>]*versao="1\.01"/);
+  assert.match(built.xml, /<pedRegEvento[^>]*versao="1\.02"/);
   assert.match(built.xml, /<infPedReg[^>]*Id="PRE[0-9]{56}"/);
   assert.match(built.xml, /<dhEvento>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-03:00<\/dhEvento>/);
   assert.doesNotMatch(built.xml, /<nPedRegEvento>/);
