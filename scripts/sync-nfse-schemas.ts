@@ -23,6 +23,12 @@ async function fetchOfficialSchema(url: string, environment: EnvironmentKey, att
     try {
       const response = await fetch(url, { headers: { 'user-agent': 'TaxAgent-SchemaSync/0.12' } });
       if (response.ok) return response;
+      if (response.status === 404) {
+        throw new Error(
+          `Schema download failed for ${environment}: HTTP 404 at ${url}. ` +
+            'The pinned official package was likely replaced upstream; check the Produção Restrita documentation page for the current package and update schemas/registry.json.',
+        );
+      }
       if (response.status < 500 || attempt === attempts) {
         throw new Error(`Schema download failed for ${environment}: HTTP ${response.status}`);
       }
@@ -47,6 +53,13 @@ async function main() {
     const response = await fetchOfficialSchema(source.officialUrl, key);
     const zipBuffer = Buffer.from(await response.arrayBuffer());
     const zipSha256 = createHash('sha256').update(zipBuffer).digest('hex');
+    if (!source.expectedArchiveSha256) {
+      console.warn(
+        `::warning::No expectedArchiveSha256 pinned for ${key} (${source.id}). ` +
+          `Observed archive SHA-256: ${zipSha256}. Pin this value in schemas/registry.json ` +
+          'after reviewing the upstream package, before relying on this schema for homologation.',
+      );
+    }
     if (source.expectedArchiveSha256 && source.expectedArchiveSha256 !== zipSha256) {
       throw new Error(`Official schema archive checksum changed for ${key}: expected ${source.expectedArchiveSha256}, received ${zipSha256}. Review upstream changes before promotion.`);
     }

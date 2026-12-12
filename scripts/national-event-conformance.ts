@@ -50,12 +50,12 @@ async function main() {
   verifySignature(signedRequest, certificatePem, 0, 'infPedReg', 'request');
 
   // The SEFIN registered event (EVT) wraps the original signed pedRegEvento, carries nDFSe,
-  // and has its own XMLDSig over infEvento. It is governed by evento_v1.01.xsd, not by the
-  // request pedRegEvento_v1.01.xsd.
+  // and has its own XMLDSig over infEvento. It is governed by evento_v1.02.xsd, not by the
+  // request pedRegEvento_v1.02.xsd.
   const embeddedRequest = signedRequest.replace(/^<\?xml[^>]*\?>\s*/i, '');
   const registeredEventId = `EVT${syntheticAccessKey}101101001`;
   const registeredEventUnsigned = `<?xml version="1.0" encoding="UTF-8"?>` +
-    `<evento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">` +
+    `<evento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">` +
     `<infEvento Id="${registeredEventId}">` +
     `<verAplic>TaxAgent_0.12</verAplic>` +
     `<ambGer>2</ambGer>` +

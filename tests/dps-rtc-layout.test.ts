@@ -13,16 +13,14 @@ test('keeps the current production NT004 IBS/CBS nesting unchanged', () => {
   });
 });
 
-test('builds NT009 release 1 Produção Restrita IBS/CBS nesting', () => {
+test('builds NT009 v1.02 Produção Restrita IBS/CBS nesting', () => {
   assert.deepEqual(buildIbsCbsGroup(service, 'test'), {
     cIndOp: '123456',
-    indDest: 0,
     valores: { trib: { CST: '000', cClassTrib: '000001' } },
   });
   assert.deepEqual(buildIbsCbsGroup({ ...service, finalConsumption: '1' }, 'test'), {
     indFinal: '1',
     cIndOp: '123456',
-    indDest: 0,
     valores: { trib: { CST: '000', cClassTrib: '000001' } },
   });
 });
@@ -51,12 +49,15 @@ test('DPS builder keeps TEST NT009 ordering isolated from production layout', ()
   const company = { id: 'comp_layout', tax_id: '61922930000197', municipal_registration: null, city_code: '3530607', tax_regime: 'regular' };
 
   const testXml = builder.buildPreview({ ...base, environment: 'test' as const }, company, 1).xml;
+  assert.match(testXml, /versao="1\.02"/);
   assert.match(testXml, /<tpEmit>1<\/tpEmit><finNFSe>0<\/finNFSe><cLocEmi>3530607<\/cLocEmi>/);
   assert.match(testXml, /<cServ><cTribNac>170101<\/cTribNac><cNBS>114011900<\/cNBS><xDescServ>Servicos de consultoria empresarial<\/xDescServ><\/cServ>/);
+  assert.match(testXml, /<indDest>0<\/indDest><serv>/);
   assert.match(testXml, /<valores><trib><CST>000<\/CST><cClassTrib>000001<\/cClassTrib><\/trib><\/valores>/);
   assert.doesNotMatch(testXml, /<gIBSCBS>/);
 
   const productionXml = builder.buildPreview({ ...base, environment: 'production' as const }, company, 1).xml;
+  assert.match(productionXml, /versao="1\.01"/);
   assert.doesNotMatch(productionXml, /<tpEmit>1<\/tpEmit><finNFSe>/);
   assert.match(productionXml, /<cServ><cTribNac>170101<\/cTribNac><xDescServ>Servicos de consultoria empresarial<\/xDescServ><cNBS>114011900<\/cNBS><\/cServ>/);
   assert.match(productionXml, /<IBSCBS><finNFSe>0<\/finNFSe>/);

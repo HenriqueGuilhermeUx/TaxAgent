@@ -36,10 +36,9 @@ export function buildIbsCbsGroup(service: CanonicalService, environment: Canonic
   if (!/^\d{3}$/.test(service.taxSituation!)) throw new BadRequestException('CST IBS/CBS must contain exactly 3 numeric positions');
   if (!/^\d{6}$/.test(service.taxClassification!)) throw new BadRequestException('cClassTrib must contain exactly 6 numeric positions');
   return {
-    ...(environment === 'production' ? { finNFSe: 0 } : {}),
+    ...(environment === 'production' ? { finNFSe: 0, indDest: 0 } : {}),
     ...(service.finalConsumption !== undefined ? { indFinal: service.finalConsumption } : {}),
     cIndOp: service.operationIndicator,
-    indDest: 0,
     valores: {
       trib: environment === 'test'
         ? { CST: service.taxSituation, cClassTrib: service.taxClassification }
@@ -77,7 +76,7 @@ export class DpsBuilderService {
     const ibsCbs = buildIbsCbsGroup(input.service, input.environment);
     if (ibsCbs && (!input.service.nbsCode || !/^[0-9]{9}$/.test(input.service.nbsCode))) throw new BadRequestException('IBS/CBS requires a 9-digit NBS 2.0 cNBS');
     const verifiedLayout = process.env.TAXAGENT_DPS_BUILDER_MODE === 'verified';
-    const doc = { DPS: { '@_xmlns': 'http://www.sped.fazenda.gov.br/nfse', '@_versao': '1.01', infDPS: {
+    const doc = { DPS: { '@_xmlns': 'http://www.sped.fazenda.gov.br/nfse', '@_versao': input.environment === 'test' ? '1.02' : '1.01', infDPS: {
       '@_Id': id,
       tpAmb: input.environment === 'production' ? 1 : 2,
       dhEmi: issuedAt,
@@ -99,6 +98,7 @@ export class DpsBuilderService {
           xBairro: input.customer.address.district,
         } } : {}),
       },
+      ...(input.environment === 'test' ? { indDest: 0 } : {}),
       serv: {
         locPrest: { cLocPrestacao: serviceLocationCityCode },
         cServ: input.environment === 'test'
